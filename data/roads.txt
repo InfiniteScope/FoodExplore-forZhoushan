@@ -1,0 +1,16 @@
+# FoodExplorer - Commercial district road network (undirected weighted graph)
+# Format: from|to|minutes
+# Nodes: 定海区 沈家门 东港 普陀山 朱家尖 岱山 嵊泗
+# Edge weight = typical travel time in minutes (road/ferry/boat combined).
+
+定海区|沈家门|20
+定海区|岱山|40
+沈家门|东港|15
+沈家门|朱家尖|25
+沈家门|普陀山|30
+东港|朱家尖|20
+东港|普陀山|25
+朱家尖|普陀山|15
+岱山|沈家门|50
+嵊泗|岱山|60
+嵊泗|定海区|80

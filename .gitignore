@@ -1,0 +1,24 @@
+# Build output
+build/
+
+# Docs (excluded from repo)
+docs/
+
+# Feature specs (excluded from repo)
+功能拆分与实现方案.md
+功能拆分与实现方案-新.md
+
+# Submission requirements
+提交要求.docx
+
+# IDE / temp files
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Cache
+*.log
+*.tmp
