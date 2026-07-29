@@ -1,4 +1,4 @@
-# Build output
+# Build output (but NOT the root release exe)
 build/
 
 # Docs (excluded from repo)
