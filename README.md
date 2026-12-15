@@ -8,7 +8,7 @@
 
 1. 下载 `FoodExplorer.exe`，确保同目录下有 `data/` 和 `resources/` 文件夹
 2. 双击 `FoodExplorer.exe` 即可运行
-3. 首次使用需填入自己的**高德 Web 服务 API Key**（`src/services/route_service.cpp` 第 16 行）
+3. 仓库中原有的预编译程序不支持环境变量；要启用在线路线规划，请按下方说明重新编译。
 
 ### 方式二：源码编译
 
@@ -19,6 +19,12 @@ mingw32-make -j4 -C build
 cd build
 ./FoodExplorer.exe
 ```
+
+### 高德 Key 配置
+
+- **个人路线规划**：在 Windows「用户环境变量」中设置 `AMAP_ROUTE_API_KEY`，重新打开终端后启动新编译的程序。未配置时不请求高德路线接口。
+- **重新抓取 POI**：在本地设置独立的 `AMAP_POI_API_KEY`，再运行 `python tools/fetch_amap_pois.py`。已有餐厅数据不需要此 Key。
+- 两者均为高德 **Web 服务**凭据。不要把共享 Key 写入源码、发行包、日志或客户端配置。POI 批处理如有固定出口 IP，可在高德控制台配置 IP 白名单；若要给多人提供路线服务，应由受控的后端代理持有凭据，并做鉴权和限流。
 
 ## 功能特性
 
