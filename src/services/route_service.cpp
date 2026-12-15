@@ -9,11 +9,11 @@
 #include <sstream>
 #include <regex>
 #include <cmath>
+#include <cstdlib>
 
 namespace services {
 
 // 高德 API 配置
-static const std::string AMAP_KEY = "输入你的高德APIkey";
 static const std::string DRIVING_ROUTE_URL = "https://restapi.amap.com/v3/direction/driving";
 static const std::string WALKING_ROUTE_URL = "https://restapi.amap.com/v3/direction/walking";
 
@@ -103,10 +103,18 @@ std::vector<RoutePoint> RouteService::GetRoutePolyline(double fromLat, double fr
                                                          TravelMode mode) const {
     std::vector<RoutePoint> polyline;
 
+    // 仅使用当前进程环境中的个人 Key，不编译到发行文件中。
+    const char* configuredKey = std::getenv("AMAP_ROUTE_API_KEY");
+    if (!configuredKey) return polyline;
+    const std::string key(configuredKey);
+    if (key.size() != 32 || key.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos) {
+        return polyline;
+    }
+
     // 构建高德 API URL（步行/驾车）
     std::ostringstream urlStream;
     urlStream << RouteUrl(mode) << "?"
-              << "key=" << AMAP_KEY
+              << "key=" << key
               << "&origin=" << fromLng << "," << fromLat
               << "&destination=" << toLng << "," << toLat
               << "&extensions=all"
