@@ -7,6 +7,7 @@
 """
 
 import json
+import os
 import urllib.request
 import urllib.parse
 import time
@@ -15,7 +16,6 @@ import math
 from pathlib import Path
 
 # 高德 API 配置
-API_KEY = "fe0c0f99c6d20b6065ea88acf09a091b"
 BASE_URL = "https://restapi.amap.com/v3/place/text"
 
 # 舟山城市编码
@@ -111,10 +111,10 @@ DEFAULT_DISHES = [
 ]
 
 
-def fetch_pois(keyword, city=CITY, types="050000", page=1, offset=25):
+def fetch_pois(keyword, *, api_key, city=CITY, types="050000", page=1, offset=25):
     """从高德 API 搜索 POI"""
     params = {
-        "key": API_KEY,
+        "key": api_key,
         "keywords": keyword,
         "city": city,
         "citylimit": "true",
@@ -131,18 +131,18 @@ def fetch_pois(keyword, city=CITY, types="050000", page=1, offset=25):
         with urllib.request.urlopen(req, timeout=10) as response:
             data = json.loads(response.read().decode("utf-8"))
             return data
-    except Exception as e:
-        print(f"搜索 POI 出错: {e}")
-        return None
+    except Exception as exc:
+        # 不输出可能包含请求 URL 或密钥的错误详情。
+        raise SystemExit(f"搜索 POI 失败（{type(exc).__name__}），未更新餐厅数据。") from None
 
 
-def fetch_all_for_keyword(keyword, city=CITY, max_pages=10):
+def fetch_all_for_keyword(keyword, *, api_key, city=CITY, max_pages=10):
     """获取某关键词的所有页结果"""
     results = []
     for page in range(1, max_pages + 1):
-        data = fetch_pois(keyword, city=city, page=page)
-        if not data or data.get("status") != "1":
-            break
+        data = fetch_pois(keyword, api_key=api_key, city=city, page=page)
+        if not isinstance(data, dict) or data.get("status") != "1":
+            raise SystemExit("高德拒绝 POI 请求；请检查 Key、白名单或用量，未更新餐厅数据。")
         pois = data.get("pois", [])
         if not pois:
             break
@@ -331,8 +331,10 @@ def select_uniform_restaurants(restaurants, target_count):
 
 
 def main():
+    api_key = os.environ.get("AMAP_POI_API_KEY", "").strip()
+    if not api_key:
+        raise SystemExit("请先在本地设置 AMAP_POI_API_KEY（高德 Web 服务 Key）。")
     print(f"正在从高德 API 抓取 {CITY_NAME} 餐厅 POI...")
-    print(f"API Key: {API_KEY[:8]}...")
 
     all_restaurants = []
 
@@ -340,7 +342,7 @@ def main():
     for adcode, district_name in DISTRICTS.items():
         for keyword in KEYWORDS:
             print(f"搜索 '{keyword}' 在 {district_name} ({adcode})...")
-            results = fetch_all_for_keyword(keyword, city=adcode, max_pages=4)
+            results = fetch_all_for_keyword(keyword, api_key=api_key, city=adcode, max_pages=4)
             print(f"  获取 {len(results)} 条结果")
             all_restaurants.extend(results)
             time.sleep(0.1)
@@ -348,12 +350,15 @@ def main():
     # 全市范围搜索
     for keyword in KEYWORDS:
         print(f"搜索 '{keyword}' 在 {CITY_NAME}...")
-        results = fetch_all_for_keyword(keyword, city=CITY, max_pages=4)
+        results = fetch_all_for_keyword(keyword, api_key=api_key, city=CITY, max_pages=4)
         print(f"  获取 {len(results)} 条结果")
         all_restaurants.extend(results)
         time.sleep(0.1)
 
     print(f"\n共抓取餐厅: {len(all_restaurants)}")
+
+    if not all_restaurants:
+        raise SystemExit("未抓到餐厅，保留已有数据。")
 
     # 按名称去重
     seen = set()
